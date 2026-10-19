@@ -1,0 +1,47 @@
+HUB DO EDITOR
+Central de downloads para editores: Suno AI, YouTube, Instagram e TikTok.
+UX Design por Glaydson Andrade
+
+
+COMO ABRIR
+
+Já vem tudo dentro da pasta (Node.js, FFmpeg e yt-dlp). Não precisa instalar nada.
+
+No Mac (com chip Apple, M1 em diante)
+  1. Dê dois cliques em "Abrir no Mac.command".
+  2. Na primeira vez, o macOS avisa que não pôde verificar o arquivo. Clique em
+     "Concluído", abra Ajustes do Sistema > Privacidade e Segurança, role até o
+     fim e clique em "Abrir Mesmo Assim". Confirme. Das próximas vezes abre direto.
+  3. Uma janela do Terminal abre e o navegador mostra o Hub.
+     Deixe o Terminal aberto enquanto estiver usando.
+
+No Windows
+  1. Clique com o botão direito no .zip e escolha "Extrair Tudo".
+     (Não abra direto de dentro do .zip.)
+  2. Dê dois cliques em "Abrir no Windows.bat".
+  3. Se aparecer "O Windows protegeu o computador", clique em
+     "Mais informações" e depois em "Executar assim mesmo".
+  4. Uma janela preta abre e o navegador mostra o Hub.
+     Deixe essa janela aberta enquanto estiver usando.
+
+Para fechar, feche a janela do Terminal (Mac) ou a janela preta (Windows).
+
+
+BOM SABER
+
+- Tudo roda no seu computador. Nada é enviado para servidores de terceiros.
+- O yt-dlp se atualiza sozinho uma vez por semana (com internet), para o
+  YouTube continuar funcionando.
+- Mac com processador Intel: instale o Node.js 22 ou mais novo (nodejs.org),
+  o FFmpeg e o yt-dlp; o resto funciona igual.
+- Baixe apenas conteúdo que você tem direito de usar.
+
+
+FERRAMENTAS INCLUÍDAS
+
+- Node.js 24 (licença MIT), de nodejs.org
+- FFmpeg 9 (licença GPL), de ffmpeg.martin-riedl.de (Mac) e gyan.dev (Windows).
+  Código-fonte em ffmpeg.org.
+- yt-dlp (licença Unlicense), de github.com/yt-dlp/yt-dlp
+
+As licenças completas estão em bin/licencas/.

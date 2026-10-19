@@ -1,0 +1,16 @@
+# Só o app entra na imagem (o Dockerfile copia o que precisa).
+bin/
+node_modules/
+output/
+data/
+*.zip
+NanoKnife/
+calendario-card/
+design-base/
+test/
+._*
+**/._*
+.DS_Store
+**/.DS_Store
+.claude/
+.git/

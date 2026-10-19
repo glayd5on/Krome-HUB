@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Hub do Editor</title>
+  <meta name="description" content="Central local de downloads para editores: Suno AI, YouTube, Instagram e TikTok.">
+  <meta name="author" content="Glaydson Andrade">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Outfit: the closest open font to the reference wordmark. Inter only fills in where SF Pro isn't available. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-platform="suno">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.9-2.9a4.6 4.6 0 0 0-6.5-6.5l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.9 2.9a4.6 4.6 0 0 0 6.5 6.5l1.6-1.6"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h13.5"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="icon-play-fill" viewBox="0 0 24 24"><path d="M7 4.6v14.8a1 1 0 0 0 1.52.85l12.1-7.4a1 1 0 0 0 0-1.7L8.52 3.75A1 1 0 0 0 7 4.6z"/></symbol>
+    <symbol id="icon-pause-fill" viewBox="0 0 24 24"><rect x="5.6" y="4" width="4.4" height="16" rx="1.3"/><rect x="14" y="4" width="4.4" height="16" rx="1.3"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3.8v11"/><path d="m7.6 10.4 4.4 4.4 4.4-4.4"/><path d="M5 19.6h14"/></symbol>
+    <symbol id="icon-download-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.4v8.4"/><path d="m8.6 12.5 3.4 3.4 3.4-3.4"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><rect x="2.8" y="3.5" width="18.4" height="5" rx="1.6"/><path d="M4.6 8.5v10.3a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2V8.5M10 12.5h4"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6.5 9.5 17 4 11.5"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 7.5v6M12 17h.01"/></symbol>
+    <symbol id="icon-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v5.4M12 16.4h.01"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 10.5v6.5M12 7h.01"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M17.5 6.5 6.5 17.5M6.5 6.5l11 11"/></symbol>
+  </svg>
+
+  <!-- The background: dots that draw the current platform's logo (dots.js). -->
+  <canvas class="dots" aria-hidden="true"></canvas>
+
+  <!-- apple.com's global nav -->
+  <header class="globalnav">
+    <div class="gn-inner">
+      <a class="wordmark" href="/" aria-label="Hub do Editor">
+        <span class="wm-word">hub</span><span class="wm-word">do</span><span class="wm-word"><span class="wm-e">e</span>ditor</span>
+      </a>
+      <nav class="gn-links" role="tablist" aria-label="Plataformas">
+        <button type="button" class="gn-link" role="tab" id="tab-suno" aria-controls="pane-suno" data-platform="suno">Suno</button>
+        <button type="button" class="gn-link" role="tab" id="tab-youtube" aria-controls="pane-youtube" data-platform="youtube">YouTube</button>
+        <button type="button" class="gn-link" role="tab" id="tab-instagram" aria-controls="pane-instagram" data-platform="instagram">Instagram</button>
+        <button type="button" class="gn-link" role="tab" id="tab-tiktok" aria-controls="pane-tiktok" data-platform="tiktok">TikTok</button>
+        <span class="gn-dot" aria-hidden="true"></span>
+      </nav>
+      <div class="gn-actions">
+        <button type="button" class="gn-downloads" data-flyout-toggle data-downloads-indicator aria-expanded="false" aria-controls="downloads-flyout" aria-label="Downloads" title="Downloads">
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+          <svg class="indicator-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="17" pathLength="100"/><circle class="ring-fill" cx="20" cy="20" r="17" pathLength="100"/></svg>
+          <span class="indicator-badge" data-downloads-count hidden></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Downloads drop down from the nav, like the bag on apple.com. -->
+  <div class="flyout-curtain" data-close-flyout></div>
+  <section class="flyout" id="downloads-flyout" data-open="false" tabindex="-1" aria-label="Downloads">
+    <div class="flyout-inner" id="download-queue">
+      <header class="flyout-head">
+        <h2 class="headline">Downloads. <span>O que você baixar aparece aqui.</span></h2>
+        <button type="button" class="text-link" data-ref="clearFinished" hidden>Limpar concluídos</button>
+      </header>
+      <p class="queue-summary" data-ref="summary" aria-live="polite"></p>
+      <ol class="job-list" data-ref="list"></ol>
+      <p class="queue-empty" data-ref="empty">Nada por aqui ainda. Cole um link, escolha um formato, e ele aparece nesta lista.</p>
+
+      <details class="batch" data-ref="batch">
+        <summary>Adicionar vários links de uma vez <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg></summary>
+        <form class="batch-form" data-ref="batchForm">
+          <label class="visually-hidden" for="batch-links">Links, um por linha</label>
+          <textarea id="batch-links" name="links" rows="4" spellcheck="false"
+                    placeholder="Um link por linha. Pode misturar Suno, YouTube, Instagram e TikTok."></textarea>
+          <div class="batch-controls">
+            <label class="select">Formato
+              <select name="format">
+                <option value="video">Vídeo MP4</option>
+                <option value="audio">Áudio MP3</option>
+                <option value="zip">Pacote ZIP</option>
+              </select>
+            </label>
+            <label class="select">Qualidade
+              <select name="mode">
+                <option value="original">Original</option>
+                <option value="edit">Pronto pra edição</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-pill btn-pill--small">Adicionar</button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <main class="stage">
+    <!-- The platform names as an endless rail; neighbours peek in on both sides. -->
+    <div class="rail" aria-hidden="true">
+      <button type="button" class="rail-item" tabindex="-1" data-platform="suno">Suno</button>
+      <button type="button" class="rail-item" tabindex="-1" data-platform="youtube">YouTube</button>
+      <button type="button" class="rail-item" tabindex="-1" data-platform="instagram">Instagram</button>
+      <button type="button" class="rail-item" tabindex="-1" data-platform="tiktok">TikTok</button>
+    </div>
+
+    <div class="panes">
+      <!-- Suno has its own page (listen, lyrics, audio formats); the others share #media-pane-template. -->
+      <section class="pane" id="pane-suno" role="tabpanel" aria-labelledby="tab-suno" data-platform="suno" hidden>
+        <h1 class="visually-hidden">Suno</h1>
+        <p class="hero-sub">Músicas e letras em qualidade de estúdio.</p>
+
+        <form class="url-form" data-ref="form">
+          <label class="visually-hidden" for="suno-url">Link da música do Suno</label>
+          <div class="field">
+            <svg class="icon field-icon" aria-hidden="true"><use href="#icon-link"/></svg>
+            <input id="suno-url" data-ref="input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                   placeholder="Cole o link de uma música do Suno">
+            <button type="button" class="field-paste" data-ref="paste">Colar</button>
+            <button type="submit" class="field-go" data-ref="submit" aria-label="Analisar">
+              <span class="btn-spinner"></span>
+              <svg class="icon btn-text" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="examples" data-ref="examples">
+          <span class="examples-title" data-ref="examplesTitle">Experimente</span>
+          <button type="button" class="chip" data-example-url="https://suno.com/s/kuuNnXWLBeiaN1wU">Hello! · multilíngue</button>
+          <button type="button" class="chip" data-example-url="https://suno.com/s/IId1WGry8MWtDot1">Test · neurofunk DnB</button>
+        </div>
+        <p class="hint-keys"><kbd data-paste-key>⌘V</kbd> cola e analisa <span aria-hidden="true">·</span> <kbd>←</kbd> <kbd>→</kbd> troca de plataforma</p>
+
+        <section class="history" data-ref="history" hidden></section>
+
+        <div class="skeleton" data-ref="skeleton" hidden>
+          <div class="sk sk-art"></div>
+          <div class="sk-lines"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        </div>
+
+        <article class="result" data-ref="preview" hidden>
+          <div class="product">
+            <div class="product-art" data-ref="card" data-orientation="square"><img class="cover-art" data-ref="cover" alt="Capa da música"></div>
+            <div class="product-info">
+              <p class="kicker" data-ref="kicker"></p>
+              <h2 class="product-title" data-ref="title"></h2>
+              <p class="product-artist" data-ref="author"></p>
+              <p class="product-meta" data-ref="meta"></p>
+
+              <div class="listen" data-ref="listen" data-playing="false">
+                <button type="button" class="listen-toggle" data-ref="playToggle" aria-label="Ouvir">
+                  <svg class="icon icon-fill glyph-play" aria-hidden="true"><use href="#icon-play-fill"/></svg>
+                  <svg class="icon icon-fill glyph-pause" aria-hidden="true"><use href="#icon-pause-fill"/></svg>
+                </button>
+                <span class="listen-time" data-ref="elapsed">0:00</span>
+                <input class="listen-scrub" data-ref="scrubber" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição na música">
+                <span class="listen-time" data-ref="total">0:00</span>
+                <audio data-ref="player" preload="metadata"></audio>
+              </div>
+
+              <div class="product-links">
+                <button type="button" class="text-link" data-ref="toggleLyrics" aria-expanded="false">Letra <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+                <button type="button" class="text-link" data-ref="toggleVideo" aria-expanded="false">Vídeo oficial <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <section class="lyrics-panel" data-ref="lyricsPanel" hidden>
+            <div class="lyrics" data-ref="lyrics"></div>
+            <button type="button" class="text-link" data-ref="copyLyrics">Copiar letra</button>
+          </section>
+
+          <div class="video-panel" data-ref="videoPanel" hidden>
+            <video class="video-preview" data-ref="video" controls preload="none"></video>
+          </div>
+
+          <section class="formats" data-ref="downloads">
+            <h3 class="headline">Formatos. <span>Escolha e baixe.</span></h3>
+            <div class="tiles">
+              <button type="button" class="tile" data-format="audio">
+                <span class="tile-head"><span class="tile-name">MP3</span><span class="dl-state"></span></span>
+                <span class="tile-desc">Capa, letra e tags ID3 embutidas.</span>
+                <span class="tile-tag">320 kbps</span>
+              </button>
+              <button type="button" class="tile" data-format="wav">
+                <span class="tile-head"><span class="tile-name">WAV</span><span class="dl-state"></span></span>
+                <span class="tile-desc">PCM 16-bit a 44,1 kHz, sem compressão.</span>
+                <span class="tile-tag">Lossless</span>
+              </button>
+              <button type="button" class="tile" data-format="m4a">
+                <span class="tile-head"><span class="tile-name">M4A</span><span class="dl-state"></span></span>
+                <span class="tile-desc">O áudio do Suno como veio, sem recodificar.</span>
+                <span class="tile-tag">Original</span>
+              </button>
+              <button type="button" class="tile" data-format="video" data-ref="videoCard">
+                <span class="tile-head"><span class="tile-name">Vídeo</span><span class="dl-state"></span></span>
+                <span class="tile-desc">O visualizer oficial publicado pelo Suno.</span>
+                <span class="tile-tag">MP4</span>
+              </button>
+              <button type="button" class="tile" data-format="thumb">
+                <span class="tile-head"><span class="tile-name">Capa</span><span class="dl-state"></span></span>
+                <span class="tile-desc">A arte da música na resolução original.</span>
+                <span class="tile-tag">JPG</span>
+              </button>
+              <button type="button" class="tile" data-format="lyrics" data-ref="lyricsCard">
+                <span class="tile-head"><span class="tile-name">Letra</span><span class="dl-state"></span></span>
+                <span class="tile-desc">Texto com estrofes e marcações.</span>
+                <span class="tile-tag">TXT</span>
+              </button>
+            </div>
+            <div class="formats-cta">
+              <button type="button" class="btn-pill" data-format="zip"><span class="dl-state" data-idle-icon="icon-archive"></span>Baixar tudo em .zip</button>
+              <p class="footnote">Os arquivos são salvos sozinhos quando ficam prontos.</p>
+            </div>
+          </section>
+        </article>
+      </section>
+
+      <section class="pane" id="pane-youtube" role="tabpanel" aria-labelledby="tab-youtube" data-platform="youtube" hidden></section>
+      <section class="pane" id="pane-instagram" role="tabpanel" aria-labelledby="tab-instagram" data-platform="instagram" hidden></section>
+      <section class="pane" id="pane-tiktok" role="tabpanel" aria-labelledby="tab-tiktok" data-platform="tiktok" hidden></section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-row">
+        <p data-where="O Hub do Editor roda no seu servidor.">O Hub do Editor roda inteiro neste computador.</p>
+        <ul class="engines">
+          <li class="engine" data-engine="ffmpeg" data-state="checking"><span class="engine-dot"></span>FFmpeg <span class="engine-version">…</span></li>
+          <li class="engine" data-engine="ytDlp" data-state="checking"><span class="engine-dot"></span>yt-dlp <span class="engine-version">…</span></li>
+        </ul>
+      </div>
+      <div class="footer-row">
+        <p class="signature">UX Design por <strong>Glaydson Andrade</strong></p>
+        <p>Baixe apenas conteúdo que você tem direito de usar.</p>
+        <form class="logout" method="post" action="/logout" data-logout hidden><button type="submit">Sair</button></form>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toasts open like the Dynamic Island. -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-icon" aria-hidden="true"><svg class="icon"><use href="#icon-info"/></svg></span>
+    <span class="toast-text"></span>
+  </div>
+
+  <!-- Download state shown inside every [data-format] button (downloadButtons.js). -->
+  <template id="dl-state-template">
+    <svg class="icon dl-idle" aria-hidden="true"><use href="#icon-download-circle"/></svg>
+    <svg class="dl-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="ring-track" cx="12" cy="12" r="9.2" pathLength="100"/><circle class="ring-fill" cx="12" cy="12" r="9.2" pathLength="100"/><rect class="ring-stop" x="9.4" y="9.4" width="5.2" height="5.2" rx="1"/></svg>
+    <svg class="icon dl-done" aria-hidden="true"><use href="#icon-check"/></svg>
+    <svg class="icon dl-failed" aria-hidden="true"><use href="#icon-alert-circle"/></svg>
+  </template>
+
+  <template id="media-pane-template">
+    <h1 class="visually-hidden" data-ref="heading"></h1>
+    <p class="hero-sub" data-ref="subtitle"></p>
+
+    <div data-ref="session"></div>
+
+    <form class="url-form" data-ref="form">
+      <label class="visually-hidden" data-ref="label"></label>
+      <div class="field">
+        <svg class="icon field-icon" aria-hidden="true"><use href="#icon-link"/></svg>
+        <input data-ref="input" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+        <button type="button" class="field-paste" data-ref="paste">Colar</button>
+        <button type="submit" class="field-go" data-ref="submit" aria-label="Analisar">
+          <span class="btn-spinner"></span>
+          <svg class="icon btn-text" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="examples" data-ref="examples">
+      <span class="examples-title" data-ref="examplesTitle">Experimente</span>
+    </div>
+    <p class="hint-keys"><kbd data-paste-key>⌘V</kbd> cola e analisa <span aria-hidden="true">·</span> <kbd>←</kbd> <kbd>→</kbd> troca de plataforma</p>
+
+    <section class="history" data-ref="history" hidden></section>
+
+    <div class="skeleton" data-ref="skeleton" hidden>
+      <div class="sk sk-art"></div>
+      <div class="sk-lines"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    </div>
+
+    <article class="result" data-ref="preview" hidden>
+      <div class="product">
+        <div class="product-art" data-ref="card">
+          <img class="cover-art" data-ref="cover" alt="Capa">
+          <span class="cover-badge" data-ref="resolution"></span>
+        </div>
+        <div class="product-info">
+          <p class="kicker" data-ref="kicker"></p>
+          <h2 class="product-title" data-ref="title"></h2>
+          <p class="product-artist"><a data-ref="author" target="_blank" rel="noopener noreferrer"></a></p>
+          <p class="product-meta" data-ref="meta"></p>
+        </div>
+      </div>
+
+      <form class="options" data-ref="options">
+        <section class="option-block">
+          <h3 class="headline">Qualidade. <span>Como você vai usar?</span></h3>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="mode" value="original" checked>
+              <span class="choice-name">Original</span>
+              <span class="choice-desc">Máxima qualidade, no codec da plataforma.</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="mode" value="edit">
+              <span class="choice-name">Pronto pra edição</span>
+              <span class="choice-desc">H.264 + AAC. Abre direto no Premiere e no DaVinci.</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="option-block">
+          <h3 class="headline">Trecho. <span>Opcional.</span></h3>
+          <div class="trim">
+            <label class="trim-field"><span>Início</span><input name="start" placeholder="0:00" autocomplete="off"></label>
+            <span class="trim-dash" aria-hidden="true">–</span>
+            <label class="trim-field"><span>Fim</span><input name="end" placeholder="fim" autocomplete="off"></label>
+            <button type="button" class="text-link" data-ref="trimClear" hidden>Limpar</button>
+          </div>
+          <p class="hint" data-ref="trimHint"></p>
+        </section>
+      </form>
+
+      <section class="formats" data-ref="downloads">
+        <h3 class="headline">Formatos. <span>Escolha e baixe.</span></h3>
+        <div class="tiles">
+          <button type="button" class="tile" data-format="video">
+            <span class="tile-head"><span class="tile-name">Vídeo</span><span class="dl-state"></span></span>
+            <span class="tile-desc">Melhor resolução disponível, com áudio.</span>
+            <span class="tile-tag" data-ref="videoTag"></span>
+          </button>
+          <button type="button" class="tile" data-format="audio">
+            <span class="tile-head"><span class="tile-name">Áudio</span><span class="dl-state"></span></span>
+            <span class="tile-desc">MP3 com capa e tags ID3 embutidas.</span>
+            <span class="tile-tag">320 kbps</span>
+          </button>
+          <button type="button" class="tile" data-format="thumb">
+            <span class="tile-head"><span class="tile-name">Capa</span><span class="dl-state"></span></span>
+            <span class="tile-desc">A thumbnail na maior resolução.</span>
+            <span class="tile-tag">JPG</span>
+          </button>
+        </div>
+        <div class="formats-cta">
+          <button type="button" class="btn-pill" data-format="zip"><span class="dl-state" data-idle-icon="icon-archive"></span>Baixar tudo em .zip</button>
+          <p class="footnote">Vídeo, MP3, capa e informações. Os arquivos são salvos sozinhos quando ficam prontos.</p>
+        </div>
+      </section>
+    </article>
+  </template>
+
+  <template id="instagram-session-template">
+    <div class="session">
+      <p class="session-bar">
+        <span class="session-status"><span class="session-dot" data-ref="dot"></span><span data-ref="status">Verificando sessão…</span></span>
+        <button type="button" class="text-link" data-ref="toggle" aria-expanded="false">Configurar</button>
+      </p>
+      <form class="session-form" data-ref="form" hidden>
+        <p class="hint">
+          Alguns Reels só abrem com login. Cole o cabeçalho <code>Cookie</code> do instagram.com
+          (precisa conter <code>sessionid</code>) ou o conteúdo de um <code>cookies.txt</code>.
+          <span data-where="Os cookies ficam só no seu servidor.">Os cookies ficam só neste computador.</span> De preferência, use uma conta secundária.
+        </p>
+        <textarea name="cookies" rows="3" spellcheck="false" aria-label="Cookies do Instagram"
+                  placeholder="sessionid=…; ds_user_id=…; csrftoken=…"></textarea>
+        <div class="session-actions">
+          <button type="submit" class="btn-pill btn-pill--small">Salvar sessão</button>
+          <button type="button" class="btn-ghost" data-ref="remove" hidden>Remover</button>
+        </div>
+      </form>
+    </div>
+  </template>
+
+  <template id="history-template">
+    <div class="recents-head">
+      <span class="recents-title">Recentes</span>
+      <button type="button" class="text-link" data-ref="clear">Limpar</button>
+    </div>
+    <ul class="recents" data-ref="list"></ul>
+  </template>
+
+  <template id="history-item-template">
+    <li class="recent">
+      <button type="button" class="recent-open" data-ref="open">
+        <img class="history-thumb" data-ref="thumb" alt="" loading="lazy">
+        <span class="recent-text"><strong data-ref="title"></strong><span data-ref="subtitle"></span></span>
+      </button>
+      <button type="button" class="recent-remove" data-ref="remove" aria-label="Remover dos recentes" title="Remover dos recentes">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <template id="job-template">
+    <li class="job">
+      <img class="job-thumb" data-ref="thumb" alt="" loading="lazy">
+      <div class="job-body">
+        <strong class="job-title" data-ref="title"></strong>
+        <span class="job-meta" data-ref="meta"></span>
+        <div class="progress" data-ref="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" data-ref="bar"></div>
+        </div>
+        <p class="job-status" data-ref="status"></p>
+      </div>
+      <div class="job-actions">
+        <a class="icon-button" data-ref="save" download hidden title="Salvar de novo" aria-label="Salvar de novo"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+        <button type="button" class="icon-button btn-remove" data-ref="remove"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

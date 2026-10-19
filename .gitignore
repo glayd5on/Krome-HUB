@@ -1,0 +1,21 @@
+node_modules/
+
+# Instagram session cookies — never commit these
+data/
+
+# Ferramentas baixadas por scripts/baixar-ferramentas.sh e o pacote gerado
+bin/
+*.zip
+
+# Arquivos baixados pelo HUB
+output/
+
+# Outros projetos guardados nesta pasta (não fazem parte do HUB)
+NanoKnife/
+calendario-card/
+design-base/
+
+# Mac e configurações locais do editor
+.DS_Store
+._*
+.claude/

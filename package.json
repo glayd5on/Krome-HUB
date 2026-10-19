@@ -1,0 +1,30 @@
+{
+  "name": "krome-hub",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Hub do Editor – central local de downloads: Suno AI, YouTube, Instagram e TikTok",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node server.js --open",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "krome-hub",
+    "suno-ai",
+    "youtube",
+    "instagram",
+    "tiktok",
+    "ffmpeg",
+    "yt-dlp"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "express": "^5.2.1"
+  }
+}
