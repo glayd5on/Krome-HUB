@@ -2,7 +2,7 @@
 
 UX Design por Glaydson Andrade.
 
-Central local de downloads para **Suno AI**, **YouTube**, **Instagram** e **TikTok**.
+Central local de downloads para **Suno AI**, **YouTube**, **Instagram**, **TikTok** e **Pinterest**.
 Roda no seu computador (FFmpeg + yt-dlp) e abre no navegador em `http://localhost:3000`.
 
 ## Como iniciar
@@ -42,7 +42,9 @@ Quem recebe só extrai o `.zip` e segue o `LEIA-ME.txt`.
 
 O motor Suno obtém a autorização de reprodução pública diretamente do Suno e descriptografa o áudio neste computador. A análise e os downloads funcionam dentro do HUB; o serviço pode recusar músicas privadas ou indisponíveis.
 
-**YouTube, Instagram e TikTok**
+**YouTube, Instagram, TikTok e Pinterest**
+
+No Pinterest, cole o endereço de um Pin público ou um link curto `pin.it`. Pins de vídeo podem ser baixados em MP4 e Pins de imagem em JPG.
 - **Vídeo MP4** na maior resolução disponível (até 4K no YouTube).
 - **Qualidade:**
   - *Original*: o codec da plataforma (AV1/VP9 no YouTube), com máxima qualidade.

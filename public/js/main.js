@@ -9,7 +9,7 @@ import { createNavigation } from './navigation.js';
 import { MEDIA_PLATFORMS } from './platforms.js';
 import { createSunoPane } from './sunoPane.js';
 
-const PLATFORMS = ['suno', 'youtube', 'instagram', 'tiktok'];
+const PLATFORMS = ['suno', ...MEDIA_PLATFORMS.map(({ id }) => id)];
 
 const dots = createDotField(document.querySelector('.dots'));
 const queue = createDownloadQueue(document.getElementById('download-queue'));

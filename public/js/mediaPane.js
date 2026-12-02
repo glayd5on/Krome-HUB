@@ -7,13 +7,14 @@ import { RecentList } from './recentList.js';
 import { bindUrlForm } from './urlForm.js';
 
 /**
- * A YouTube / Instagram / TikTok page, built from #media-pane-template:
+ * A media page built from #media-pane-template:
  * the link field, then — like an Apple Store product page — the result,
  * the quality choice, an optional trim and the formats.
  */
 export function createMediaPane(root, platform, { analyze, queue }) {
   root.append(cloneTemplate('media-pane-template'));
   const ui = refs(root);
+  const videoActions = ui.downloads.querySelectorAll('[data-format="video"], [data-format="audio"], .formats-cta');
   let media = null;
 
   fillStaticCopy(ui, platform);
@@ -77,8 +78,14 @@ export function createMediaPane(root, platform, { analyze, queue }) {
 
     const resolution = resolutionLabel(item.width, item.height);
     const authorLink = safeHttpUrl(item.authorUrl);
+    const imageOnly = Boolean(item.imageOnly);
 
     ui.input.value = item.url;
+    ui.options.hidden = imageOnly;
+    for (const action of videoActions) action.hidden = imageOnly;
+    ui.coverName.textContent = imageOnly ? 'Imagem' : 'Capa';
+    ui.coverDescription.textContent = imageOnly ? 'A imagem disponível do Pin.' : 'A thumbnail na maior resolução.';
+    ui.cover.alt = imageOnly ? item.title : 'Capa';
     showCover(ui, item.thumbnail);
     ui.resolution.textContent = resolution ?? '';
     ui.videoTag.textContent = resolution ? `Até ${resolution}` : 'MP4';
@@ -88,7 +95,7 @@ export function createMediaPane(root, platform, { analyze, queue }) {
     else ui.author.removeAttribute('href');
 
     ui.kicker.textContent = [
-      platform.kind,
+      imageOnly ? 'Pin de imagem' : platform.kind,
       resolution && `${resolution}${item.fps ? ` · ${Math.round(item.fps)} fps` : ''}`,
     ].filter(Boolean).join(' · ');
     ui.meta.textContent = [

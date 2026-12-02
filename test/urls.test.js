@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { instagram } from '../src/providers/media/instagram.js';
+import { pinterest } from '../src/providers/media/pinterest.js';
 import { tiktok } from '../src/providers/media/tiktok.js';
 import { youtube } from '../src/providers/media/youtube.js';
 import { normalizeSunoUrl, songIdOf } from '../src/providers/suno/urls.js';
@@ -75,5 +76,29 @@ describe('TikTok links', () => {
 
   it('rejects profiles', () => {
     assert.equal(tiktok.normalizeUrl('https://www.tiktok.com/@some.user'), null);
+  });
+});
+
+describe('Pinterest links', () => {
+  const canonical = 'https://www.pinterest.com/pin/664281013778109217/';
+
+  it('normalises individual Pins and keeps short links', () => {
+    assert.equal(pinterest.normalizeUrl('br.pinterest.com/pin/664281013778109217/?tracking=1'), canonical);
+    assert.equal(pinterest.normalizeUrl('https://www.pinterest.ca/pin/origami--664281013778109217/'), canonical);
+    assert.equal(pinterest.normalizeUrl('https://www.pinterest.com/pin/664281013778109217/sent/?tracking=1'), canonical);
+    assert.equal(pinterest.normalizeUrl('https://pin.it/abcD12/?tracking=1'), 'https://pin.it/abcD12');
+    assert.equal(pinterest.normalizeUrl('https://www.pinterest.com/user/board/'), null);
+    assert.equal(pinterest.normalizeUrl('https://pinterest.com.example.com/pin/664281013778109217/'), null);
+  });
+
+  it('expands a short link without following off-site redirects', async (t) => {
+    const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(options.redirect, 'manual');
+      return Response.redirect(url.endsWith('/abcD12') ? canonical : 'https://example.com/pin/123/');
+    });
+    assert.equal(await pinterest.expandUrl(canonical), canonical);
+    assert.equal(await pinterest.expandUrl('https://pin.it/abcD12'), canonical);
+    await assert.rejects(pinterest.expandUrl('https://pin.it/other'), /link curto/);
+    assert.equal(fetch.mock.callCount(), 2);
   });
 });

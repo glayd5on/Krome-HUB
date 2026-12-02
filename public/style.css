@@ -2085,7 +2085,7 @@ body[data-flyout-open] .flyout-curtain {
   }
 
   .gn-link {
-    padding: 0 12px;
+    padding: 0 clamp(7px, 2.5vw, 12px);
     font-size: 13px;
   }
 

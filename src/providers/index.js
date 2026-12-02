@@ -1,6 +1,7 @@
 import { badRequest } from '../http/errors.js';
 import { createMediaProvider } from './media/createMediaProvider.js';
 import { instagram } from './media/instagram.js';
+import { pinterest } from './media/pinterest.js';
 import { tiktok } from './media/tiktok.js';
 import { youtube } from './media/youtube.js';
 import { createSunoProvider } from './suno/index.js';
@@ -10,7 +11,7 @@ import { createSunoProvider } from './suno/index.js';
  * metadata for the page and turns them into downloadable files.
  *
  * @typedef {object} Provider
- * @property {string} id                  'suno' | 'youtube' | 'instagram' | 'tiktok'
+ * @property {string} id                  'suno' | 'youtube' | 'instagram' | 'tiktok' | 'pinterest'
  * @property {string} label
  * @property {string[]} formats           formats `download` can produce
  * @property {boolean} supportsSections   whether it can download a time window
@@ -34,6 +35,7 @@ export function createProviders({ metadataTtlMs, instagramCookies }) {
     createMediaProvider(youtube, { metadataTtlMs }),
     createMediaProvider(instagram, { metadataTtlMs, cookiesFile: instagramCookies.path }),
     createMediaProvider(tiktok, { metadataTtlMs }),
+    createMediaProvider(pinterest, { metadataTtlMs }),
   ];
   const byId = new Map(providers.map((provider) => [provider.id, provider]));
 
@@ -46,7 +48,7 @@ export function createProviders({ metadataTtlMs, instagramCookies }) {
         const url = provider.normalizeUrl(input);
         if (url) return { provider, url };
       }
-      throw badRequest('Link não reconhecido. Cole um link do Suno, YouTube, Instagram ou TikTok.');
+      throw badRequest('Link não reconhecido. Cole um link do Suno, YouTube, Instagram, TikTok ou Pinterest.');
     },
   };
 }

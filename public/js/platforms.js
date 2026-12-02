@@ -36,4 +36,14 @@ export const MEDIA_PLATFORMS = [
     orientation: 'portrait',
     examples: [],
   },
+  {
+    id: 'pinterest',
+    title: 'Pinterest',
+    subtitle: 'Baixe vídeos em MP4 e imagens em JPG.',
+    kind: 'Pin de vídeo',
+    inputLabel: 'Link do Pin do Pinterest',
+    placeholder: 'Cole o link de um Pin ou pin.it',
+    orientation: 'portrait',
+    examples: [],
+  },
 ];

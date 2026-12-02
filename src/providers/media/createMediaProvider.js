@@ -1,5 +1,6 @@
 import { badRequest } from '../../http/errors.js';
 import { sectionTag } from '../../lib/filenames.js';
+import { parseHttpUrl } from '../../lib/net.js';
 import { TtlCache } from '../../lib/TtlCache.js';
 import { createTaggedMp3 } from '../../media/audio.js';
 import { convertToEditable, isEditable, probeMedia } from '../../media/ffmpeg.js';
@@ -24,6 +25,7 @@ const AUDIO_FORMAT = 'ba/b';
  * @property {string} id
  * @property {string} label
  * @property {string} videoFormat                     yt-dlp `--format` for video downloads
+ * @property {boolean} [allowImages]                  allow image-only results from the provider
  * @property {(input: string) => string | null} normalizeUrl
  * @property {(url: string) => Promise<string>} [expandUrl]  turns share links into canonical ones
  * @property {(info: object) => string} [titleOf]
@@ -38,7 +40,7 @@ const AUDIO_FORMAT = 'ba/b';
  */
 export function createMediaProvider(platform, { metadataTtlMs, cookiesFile = async () => null }) {
   const {
-    id, label, videoFormat, normalizeUrl,
+    id, label, videoFormat, normalizeUrl, allowImages = false,
     expandUrl = async (url) => url,
     titleOf = (info) => info.title,
   } = platform;
@@ -46,8 +48,10 @@ export function createMediaProvider(platform, { metadataTtlMs, cookiesFile = asy
 
   function resolve(url) {
     return cache.getOrCreate(url, async () => {
-      const info = await ytDlp.probe(await expandUrl(url), { cookiesFile: await cookiesFile() });
-      return toMedia(info, url);
+      const expanded = await expandUrl(url);
+      const info = await ytDlp.probe(expanded, { cookiesFile: await cookiesFile(), allowImages });
+      // Keep Pinterest Pins on their own page even when they embed another platform.
+      return toMedia(info, allowImages ? expanded : (info.webpage_url ?? url));
     });
   }
 
@@ -55,11 +59,21 @@ export function createMediaProvider(platform, { metadataTtlMs, cookiesFile = asy
     if (info._type === 'playlist') {
       throw badRequest('Este link é um carrossel ou playlist. Abra o vídeo específico e cole o link dele.');
     }
+    const imageOnly = allowImages && !info.formats?.length;
+    if (imageOnly) {
+      const image = parseHttpUrl(info.thumbnail);
+      if (!image || image.protocol !== 'https:' || image.hostname !== 'i.pinimg.com' || image.port || image.username || image.password) {
+        throw badRequest('Este Pin não tem vídeo nem imagem disponível para download.');
+      }
+    }
     return {
       provider: id,
       id: info.id,
-      url: info.webpage_url ?? url,
-      title: titleOf(info) || `${label} ${info.id}`,
+      url,
+      ...(imageOnly ? { imageOnly: true } : {}),
+      title: imageOnly && /^Pinterest video #\d+$/.test(info.title)
+        ? `Pin ${info.id}`
+        : titleOf(info) || `${label} ${info.id}`,
       author: info.uploader ?? info.channel ?? info.creator ?? null,
       authorUrl: info.uploader_url ?? info.channel_url ?? null,
       description: info.description ?? '',
@@ -153,14 +167,14 @@ export function createMediaProvider(platform, { metadataTtlMs, cookiesFile = asy
     /** Video + MP3 (extracted from that same video, not downloaded twice) + cover + info. */
     async zip(media, options, task) {
       const video = await recipes.video(media, options, task);
-      const audio = await encodeAudio(media, video.filePath, { section: options.section, trim: false }, task);
+      const audio = video.probe.audio && await encodeAudio(media, video.filePath, { section: options.section, trim: false }, task);
       const cover = await optional(downloadCover(media, task), task.signal);
 
       task.setStage('packaging');
       const filePath = task.file('pacote.zip');
       await writeZip(filePath, [
         { path: video.filePath, name: video.fileName },
-        { path: audio.filePath, name: audio.fileName },
+        audio && { path: audio.filePath, name: audio.fileName },
         cover && { path: cover.filePath, name: cover.fileName },
         { name: 'info.txt', content: describeDownload(media, options) },
       ].filter(Boolean));
@@ -180,6 +194,9 @@ export function createMediaProvider(platform, { metadataTtlMs, cookiesFile = asy
       task.setStage('resolving');
       const media = await resolve(url);
       task.describe(media);
+      if (media.imageOnly && options.format !== 'thumb') {
+        throw badRequest('Este Pin é uma imagem. Escolha o formato Imagem/Capa (JPG).');
+      }
       const section = fitSection(options.section, media.duration);
       return recipes[options.format](media, { ...options, section }, task);
     },
