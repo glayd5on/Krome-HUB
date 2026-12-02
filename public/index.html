@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <title>Hub do Editor</title>
-  <meta name="description" content="Central local de downloads para editores: Suno AI, YouTube, Instagram e TikTok.">
+  <meta name="description" content="Central de downloads para editores: Suno AI, YouTube, Instagram, TikTok e Pinterest.">
   <meta name="author" content="Glaydson Andrade">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,7 @@
         <button type="button" class="gn-link" role="tab" id="tab-youtube" aria-controls="pane-youtube" data-platform="youtube">YouTube</button>
         <button type="button" class="gn-link" role="tab" id="tab-instagram" aria-controls="pane-instagram" data-platform="instagram">Instagram</button>
         <button type="button" class="gn-link" role="tab" id="tab-tiktok" aria-controls="pane-tiktok" data-platform="tiktok">TikTok</button>
+        <button type="button" class="gn-link" role="tab" id="tab-pinterest" aria-controls="pane-pinterest" data-platform="pinterest">Pinterest</button>
         <span class="gn-dot" aria-hidden="true"></span>
       </nav>
       <div class="gn-actions">
@@ -74,12 +75,13 @@
         <form class="batch-form" data-ref="batchForm">
           <label class="visually-hidden" for="batch-links">Links, um por linha</label>
           <textarea id="batch-links" name="links" rows="4" spellcheck="false"
-                    placeholder="Um link por linha. Pode misturar Suno, YouTube, Instagram e TikTok."></textarea>
+                    placeholder="Um link por linha. Pode misturar Suno, YouTube, Instagram, TikTok e Pinterest."></textarea>
           <div class="batch-controls">
             <label class="select">Formato
               <select name="format">
                 <option value="video">Vídeo MP4</option>
                 <option value="audio">Áudio MP3</option>
+                <option value="thumb">Imagem/Capa JPG</option>
                 <option value="zip">Pacote ZIP</option>
               </select>
             </label>
@@ -103,6 +105,7 @@
       <button type="button" class="rail-item" tabindex="-1" data-platform="youtube">YouTube</button>
       <button type="button" class="rail-item" tabindex="-1" data-platform="instagram">Instagram</button>
       <button type="button" class="rail-item" tabindex="-1" data-platform="tiktok">TikTok</button>
+      <button type="button" class="rail-item" tabindex="-1" data-platform="pinterest">Pinterest</button>
     </div>
 
     <div class="panes">
@@ -220,6 +223,7 @@
       <section class="pane" id="pane-youtube" role="tabpanel" aria-labelledby="tab-youtube" data-platform="youtube" hidden></section>
       <section class="pane" id="pane-instagram" role="tabpanel" aria-labelledby="tab-instagram" data-platform="instagram" hidden></section>
       <section class="pane" id="pane-tiktok" role="tabpanel" aria-labelledby="tab-tiktok" data-platform="tiktok" hidden></section>
+      <section class="pane" id="pane-pinterest" role="tabpanel" aria-labelledby="tab-pinterest" data-platform="pinterest" hidden></section>
     </div>
   </main>
 
@@ -342,14 +346,14 @@
             <span class="tile-tag">320 kbps</span>
           </button>
           <button type="button" class="tile" data-format="thumb">
-            <span class="tile-head"><span class="tile-name">Capa</span><span class="dl-state"></span></span>
-            <span class="tile-desc">A thumbnail na maior resolução.</span>
+            <span class="tile-head"><span class="tile-name" data-ref="coverName">Capa</span><span class="dl-state"></span></span>
+            <span class="tile-desc" data-ref="coverDescription">A thumbnail na maior resolução.</span>
             <span class="tile-tag">JPG</span>
           </button>
         </div>
         <div class="formats-cta">
           <button type="button" class="btn-pill" data-format="zip"><span class="dl-state" data-idle-icon="icon-archive"></span>Baixar tudo em .zip</button>
-          <p class="footnote">Vídeo, MP3, capa e informações. Os arquivos são salvos sozinhos quando ficam prontos.</p>
+          <p class="footnote">Vídeo e informações, com MP3 e capa quando disponíveis. Os arquivos são salvos sozinhos quando ficam prontos.</p>
         </div>
       </section>
     </article>
