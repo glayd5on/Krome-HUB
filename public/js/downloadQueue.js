@@ -3,9 +3,9 @@ import { cloneTemplate, refs, saveFile, setImage } from './dom.js';
 import { describeSection, formatBytes, formatTimecode } from './format.js';
 import { toast, toastError } from './toast.js';
 
-const PROVIDER_LABELS = { suno: 'Suno', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' };
+const PROVIDER_LABELS = { suno: 'Suno', youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', pinterest: 'Pinterest' };
 const FORMAT_LABELS = {
-  video: 'Vídeo MP4', audio: 'MP3', wav: 'WAV', m4a: 'M4A', thumb: 'Capa JPG', lyrics: 'Letra', zip: 'Pacote ZIP',
+  video: 'Vídeo MP4', audio: 'MP3', wav: 'WAV', m4a: 'M4A', thumb: 'Imagem JPG', lyrics: 'Letra', zip: 'Pacote ZIP',
 };
 const STAGE_LABELS = {
   starting: 'Iniciando',

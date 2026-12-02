@@ -58,6 +58,24 @@ export const LOGOS = {
     context.quadraticCurveTo(56, 33, 77, 35); // flag
     context.stroke();
   },
+
+  pinterest(context) {
+    context.beginPath();
+    context.arc(50, 50, 44, 0, Math.PI * 2);
+    context.fill();
+    context.globalCompositeOperation = 'destination-out';
+    context.lineWidth = 8;
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(41, 81);
+    context.lineTo(52, 43);
+    context.moveTo(36, 57);
+    context.bezierCurveTo(21, 44, 36, 22, 55, 24);
+    context.bezierCurveTo(80, 25, 80, 62, 57, 64);
+    context.quadraticCurveTo(48, 64, 49, 55);
+    context.stroke();
+    context.globalCompositeOperation = 'source-over';
+  },
 };
 
 function roundedRect(context, x, y, width, height, radius) {

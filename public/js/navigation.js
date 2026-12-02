@@ -9,8 +9,7 @@ const SKIP_GESTURES = 'input, textarea, select, [contenteditable], .recents, .fl
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /**
- * Moving between the platforms as an endless loop — Suno → YouTube →
- * Instagram → TikTok → Suno… — from the top nav (Apple's global nav, with a
+ * Moving between the platforms as an endless loop — from the top nav (Apple's global nav, with a
  * small dot under the current item), the title rail (neighbours peek in on
  * both sides), the ← → keys, a horizontal swipe or a trackpad scroll.
  * Every move plays like a page change: the old page slides out and the new
@@ -78,7 +77,8 @@ export function createNavigation({ ids, tablist, rail, onChange }) {
   /** The title rail: the current name in the middle, its neighbours small on either side. */
   function placeRail(travel, instant) {
     for (const item of railItems) {
-      const position = ((ids.indexOf(item.dataset.platform) - index + 1 + ids.length) % ids.length) - 1; // −1 … 2
+      const offset = (ids.indexOf(item.dataset.platform) - index + ids.length) % ids.length;
+      const position = offset === ids.length - 1 ? -1 : Math.min(2, offset);
       const before = item.dataset.pos === undefined ? position : Number(item.dataset.pos);
       item.setAttribute('aria-hidden', String(position !== 0));
       if (instant) {
