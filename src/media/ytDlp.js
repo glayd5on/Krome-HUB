@@ -8,8 +8,10 @@ const ENV = { PYTHONUTF8: '1' }; // keeps non-ASCII titles intact on Windows con
 const MARKER = '@krome:';
 
 /** Extracts metadata without downloading anything. */
-export async function probe(url, { cookiesFile } = {}) {
-  const { stdout } = await runYtDlp(['--dump-single-json', ...cookieArgs(cookiesFile), url]);
+export async function probe(url, { cookiesFile, allowImages = false } = {}) {
+  const { stdout } = await runYtDlp([
+    '--dump-single-json', ...(allowImages ? ['--ignore-no-formats-error'] : []), ...cookieArgs(cookiesFile), url,
+  ]);
   return JSON.parse(stdout);
 }
 
