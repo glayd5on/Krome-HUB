@@ -2186,3 +2186,18 @@ body[data-flyout-open] .flyout-curtain {
     transition-delay: 0s !important;
   }
 }
+
+#video-player {
+  margin: auto;
+  width: min(90vw, 680px);
+  max-height: 90vh;
+  padding: 1.25rem;
+  border: 1px solid #555;
+  border-radius: 18px;
+  background: #161616;
+  color: white;
+}
+#video-player::backdrop { background: rgb(0 0 0 / 75%); }
+#video-player h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+#video-player video { display: block; width: 100%; max-height: 58vh; background: black; margin: 1rem 0; }
+.player-actions { display: flex; align-items: center; justify-content: space-between; }

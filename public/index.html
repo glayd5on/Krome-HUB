@@ -353,6 +353,7 @@
         </div>
         <div class="formats-cta">
           <button type="button" class="btn-pill" data-format="zip"><span class="dl-state" data-idle-icon="icon-archive"></span>Baixar tudo em .zip</button>
+          <button type="button" class="btn-ghost" data-format="video" data-ref="playerButton" data-delivery="player" hidden>Abrir no player</button>
           <p class="footnote">Vídeo e informações, com MP3 e capa quando disponíveis. Os arquivos são salvos sozinhos quando ficam prontos.</p>
         </div>
       </section>
@@ -401,6 +402,15 @@
     </li>
   </template>
 
+  <dialog id="video-player" aria-labelledby="player-title">
+    <h2 id="player-title"></h2>
+    <video controls playsinline preload="metadata"></video>
+    <div class="player-actions">
+      <a class="btn-pill" download>Baixar MP4</a>
+      <form method="dialog"><button class="btn-ghost">Fechar</button></form>
+    </div>
+  </dialog>
+
   <template id="job-template">
     <li class="job">
       <img class="job-thumb" data-ref="thumb" alt="" loading="lazy">
@@ -413,6 +423,7 @@
         <p class="job-status" data-ref="status"></p>
       </div>
       <div class="job-actions">
+        <button type="button" class="text-link" data-ref="play" hidden>Player</button>
         <a class="icon-button" data-ref="save" download hidden title="Salvar de novo" aria-label="Salvar de novo"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
         <button type="button" class="icon-button btn-remove" data-ref="remove"><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
       </div>
