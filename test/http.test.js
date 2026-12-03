@@ -15,7 +15,7 @@ function fakeProviders() {
   const provider = {
     id: 'suno',
     label: 'Fake',
-    formats: ['audio', 'slow'],
+    formats: ['audio', 'slow', 'video'],
     supportsSections: false,
     normalizeUrl: (input) => (String(input ?? '').startsWith('fake:') ? String(input) : null),
     resolve: async (url) => ({ provider: 'suno', url, title: 'Faixa' }),
@@ -25,6 +25,11 @@ function fakeProviders() {
         await new Promise((resolve, reject) => task.signal.addEventListener('abort', () => reject(task.signal.reason)));
       }
       task.describe({ title: 'Canção ✨' });
+      if (format === 'video') {
+        const filePath = task.file('video.mp4');
+        await writeFile(filePath, AUDIO);
+        return { filePath, fileName: 'Vídeo.mp4' };
+      }
       const filePath = task.file('out.txt');
       await writeFile(filePath, 'conteúdo');
       return { filePath, fileName: 'Canção ✨.txt' };
@@ -154,6 +159,21 @@ describe('API', () => {
 
     assert.equal((await request('DELETE', `/api/jobs/${created.body.id}`)).status, 204);
     assert.equal((await request('GET', `/api/jobs/${created.body.id}/file`)).status, 404);
+  });
+
+  it('streams a ready MP4 inline with byte ranges and preserves the download link', async () => {
+    const { body: job } = await request('POST', '/api/jobs', { body: { url: 'fake:1', format: 'video' } });
+    await waitForStatus(job.id, 'done');
+    const video = await request('GET', `/api/jobs/${job.id}/player`, { headers: { Range: 'bytes=2-5' } });
+    assert.equal(video.status, 206);
+    assert.equal(video.body.toString(), '2345');
+    assert.equal(video.headers['content-type'], 'video/mp4');
+    assert.match(video.headers['content-disposition'], /^inline;/);
+    const saved = await request('GET', `/api/jobs/${job.id}/file`);
+    assert.deepEqual(saved.body, AUDIO);
+    assert.match(saved.headers['content-disposition'], /^attachment;/);
+    await request('DELETE', `/api/jobs/${job.id}`);
+    assert.equal((await request('GET', `/api/jobs/${job.id}/player`)).status, 404);
   });
 
   it('cancels a running download', async () => {

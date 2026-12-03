@@ -57,6 +57,17 @@ export function jobsRouter({ jobs, providers }) {
     res.download(result.filePath, result.fileName);
   });
 
+  router.get('/:id/player', (req, res) => {
+    const result = jobs.resultOf(req.params.id, req.visitorId);
+    if (!result || !result.fileName.toLowerCase().endsWith('.mp4')) {
+      throw notFound('Este vídeo ainda não está disponível para reprodução.');
+    }
+    res.attachment(result.fileName);
+    res.set('Content-Disposition', res.get('Content-Disposition').replace(/^attachment/, 'inline'));
+    res.set('Cache-Control', 'private, no-store');
+    res.type('video/mp4').sendFile(result.filePath);
+  });
+
   router.delete('/:id', (req, res) => {
     if (!jobs.remove(req.params.id, req.visitorId)) throw notFound('Download não encontrado.');
     res.status(204).end();

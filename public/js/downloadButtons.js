@@ -29,7 +29,7 @@ export function bindDownloadButtons(root, { queue, request, artwork }) {
     if (!payload) return;
 
     setState(button, 'active', null);
-    const job = await queue.enqueue(payload);
+    const job = await queue.enqueue(payload, button.dataset.delivery);
     if (!job) {
       setState(button, 'idle');
       return;

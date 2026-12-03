@@ -19,6 +19,7 @@ export function errorHandler(error, req, res, next) {
   const status = error.status ?? 500;
   if (status >= 500) console.error(`[${req.method} ${req.originalUrl}]`, error);
 
+  if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
   res.status(status).json({
     error: error.message || 'Erro inesperado.',
     code: error.code,
