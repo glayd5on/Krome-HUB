@@ -32,9 +32,24 @@ const DONE_FLASH_MS = 2500;
 export function createDownloadQueue(root) {
   const ui = refs(root);
   const rows = new Map(); // job id → { node, ui, job }
-  const startedHere = new Set(); // ids to save (or report) when they finish
+  const startedHere = new Map(); // ids to save (or report) when they finish
   const watchers = new Map(); // job id → Set of callbacks
   let doneFlashUntil = 0;
+
+  const player = document.getElementById('video-player');
+  const video = player.querySelector('video');
+  player.addEventListener('close', () => {
+    video.removeAttribute('src');
+    video.load();
+  });
+
+  function openPlayer(job) {
+    player.querySelector('h2').textContent = job.title;
+    player.querySelector('a').href = api.jobFileUrl(job.id);
+    video.src = `/api/jobs/${encodeURIComponent(job.id)}/player`;
+    if (!player.open) player.showModal();
+    video.play().catch(() => {}); // Browsers can require a click on Play.
+  }
 
   listen();
   ui.batchForm.addEventListener('submit', addBatch);
@@ -59,17 +74,17 @@ export function createDownloadQueue(root) {
   }
 
   /** Queues a download. Throws when the server rejects it (unknown link, bad trim…). */
-  async function add(request) {
+  async function add(request, delivery = 'save') {
     const job = await api.createJob(request);
-    startedHere.add(job.id);
+    startedHere.set(job.id, delivery);
     upsert(job);
     return job;
   }
 
   /** Queues a download from a button; problems become a toast. Resolves to the job, or null. */
-  async function enqueue(request) {
+  async function enqueue(request, delivery) {
     try {
-      const job = await add(request);
+      const job = await add(request, delivery);
       toast(`${FORMAT_LABELS[request.format] ?? 'Download'} adicionado aos downloads.`, { tone: 'success' });
       return job;
     } catch (error) {
@@ -138,10 +153,12 @@ export function createDownloadQueue(root) {
 
   function notifyIfFinished(job) {
     if (!startedHere.has(job.id) || ACTIVE_STATUSES.has(job.status)) return;
+    const delivery = startedHere.get(job.id);
     startedHere.delete(job.id);
 
     if (job.status === 'done') {
-      saveFile(api.jobFileUrl(job.id));
+      if (delivery === 'player') openPlayer(job);
+      else saveFile(api.jobFileUrl(job.id));
       toast(`Pronto: ${job.fileName}`, { tone: 'success' });
       doneFlashUntil = Date.now() + DONE_FLASH_MS;
       setTimeout(renderIndicators, DONE_FLASH_MS + 50);
@@ -154,6 +171,7 @@ export function createDownloadQueue(root) {
   function createRow(id) {
     const node = cloneTemplate('job-template').firstElementChild;
     const row = { node, ui: refs(node), job: null };
+    row.ui.play.addEventListener('click', () => openPlayer(row.job));
     row.ui.remove.addEventListener('click', () => remove(id));
     ui.list.prepend(node);
     rows.set(id, row);
@@ -187,6 +205,7 @@ export function createDownloadQueue(root) {
     else row.progress.setAttribute('aria-valuenow', String(percent));
 
     row.status.textContent = describeStatus(job, percent);
+    row.play.hidden = job.status !== 'done' || job.request.format !== 'video' || !job.fileName?.toLowerCase().endsWith('.mp4');
     row.save.hidden = job.status !== 'done';
     row.save.href = api.jobFileUrl(job.id);
     row.remove.title = actionLabel;

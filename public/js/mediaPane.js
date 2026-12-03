@@ -83,6 +83,7 @@ export function createMediaPane(root, platform, { analyze, queue }) {
     ui.input.value = item.url;
     ui.options.hidden = imageOnly;
     for (const action of videoActions) action.hidden = imageOnly;
+    ui.playerButton.hidden = imageOnly || platform.id !== 'youtube';
     ui.coverName.textContent = imageOnly ? 'Imagem' : 'Capa';
     ui.coverDescription.textContent = imageOnly ? 'A imagem disponível do Pin.' : 'A thumbnail na maior resolução.';
     ui.cover.alt = imageOnly ? item.title : 'Capa';
