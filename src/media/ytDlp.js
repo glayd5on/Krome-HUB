@@ -1,10 +1,12 @@
 import path from 'node:path';
-import { upstreamError } from '../http/errors.js';
+import { HttpError, upstreamError } from '../http/errors.js';
 import { ProcessError, runProcess } from '../lib/process.js';
 import { EDITABLE_AUDIO_ARGS, EDITABLE_VIDEO_ARGS } from './ffmpeg.js';
 
 const COMMON_ARGS = ['--no-playlist', '--js-runtimes', 'node'];
 const ENV = { PYTHONUTF8: '1' }; // keeps non-ASCII titles intact on Windows consoles
+const YOUTUBE_PAUSE_MS = 2 * 60_000;
+let youtubePausedUntil = 0;
 const MARKER = '@krome:';
 
 /** Extracts metadata without downloading anything. */
@@ -105,7 +107,6 @@ const KNOWN_ERRORS = [
     code: 'AUTH_REQUIRED',
     message: 'O Instagram pediu login para este conteúdo. Configure sua sessão na aba Instagram.',
   },
-  { pattern: /confirm you.re not a bot/i, message: 'O YouTube pediu uma verificação anti-robô. Tente de novo em alguns minutos.' },
   { pattern: /private video|video is private/i, message: 'Este vídeo é privado.' },
   { pattern: /video unavailable|has been removed/i, message: 'Vídeo indisponível ou removido.' },
   { pattern: /there is no video in this post/i, message: 'Este post é uma foto — o Hub do Editor baixa Reels e vídeos.' },
@@ -113,11 +114,35 @@ const KNOWN_ERRORS = [
 ];
 
 async function runYtDlp(args, options = {}) {
+  const youtube = /^(?:https:\/\/)(?:www\.)?youtube\.com\//i.test(args.at(-1));
+  if (youtube && Date.now() < youtubePausedUntil) throw youtubePauseError();
   try {
     return await runProcess('yt-dlp', [...COMMON_ARGS, ...args], { ...options, env: ENV });
   } catch (error) {
+    if (youtube && error instanceof ProcessError) {
+      const botCheck = /confirm you.re not a bot/i.test(error.stderr);
+      const rateLimited = /HTTP Error 429/i.test(error.stderr);
+      // Record extractor signals without writing signed URLs or session values to logs.
+      console.warn('[youtube]', {
+        stage: args.includes('--dump-single-json') ? 'resolve' : 'download',
+        exitCode: error.exitCode, node: process.version, botCheck, rateLimited,
+        mentionsPoToken: /PO[ _-]?Token/i.test(error.stderr),
+        mentionsJsChallenge: /JS challenge|javascript runtime|challenge solv/i.test(error.stderr),
+      });
+      if (botCheck || rateLimited) {
+        youtubePausedUntil = Date.now() + YOUTUBE_PAUSE_MS;
+        throw youtubePauseError();
+      }
+    }
     throw error instanceof ProcessError ? toUserError(error.stderr) : error;
   }
+}
+
+function youtubePauseError() {
+  const seconds = Math.max(1, Math.ceil((youtubePausedUntil - Date.now()) / 1000));
+  const error = new HttpError(429, `O YouTube limitou o acesso do Hub. Tente novamente em ${seconds} s.`, { code: 'YOUTUBE_PAUSED' });
+  error.retryAfter = seconds;
+  return error;
 }
 
 function toUserError(stderr) {
